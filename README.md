@@ -27,6 +27,29 @@ If the repo should live somewhere else, override the location:
 DOTFILES_DIR="$HOME/src/dotfiles" /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/ranveersequeira/dotfiles/main/scripts/bootstrap.sh)"
 ```
 
+### Trusting third-party taps
+
+Homebrew only loads formulae and casks from non-official taps once they are
+trusted (`brew trust`). Before `brew bundle` runs, the bootstrap asks which
+taps and packages to trust:
+
+| Mode | What gets trusted |
+| --- | --- |
+| `ask` (default) | Prompt on the terminal; falls back to `brewfile` when there is no TTY. |
+| `brewfile` | Only taps, formulae, and casks marked `trusted: true` in `Brewfile`. |
+| `all` | Every tap listed in `Brewfile`, plus the individually trusted packages. |
+| `none` | Nothing; packages from untrusted taps will fail to install. |
+
+Pick a mode up front with a flag or `DOTFILES_TRUST`:
+
+```sh
+/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/ranveersequeira/dotfiles/main/scripts/bootstrap.sh)" _ --trust=all
+DOTFILES_TRUST=brewfile ~/dotfiles/scripts/bootstrap.sh
+```
+
+Check or adjust trust later with `brew trust --json=v1`, `brew trust --tap <tap>`,
+and `brew untrust --tap <tap>`.
+
 ## What is managed
 
 | Source file | Target | Why it is here | Docs |
@@ -59,6 +82,7 @@ Current directly installed formulae captured from this machine:
 
 ```text
 anomalyco/tap/opencode
+atlassian/acli/acli
 azure-cli
 bat
 block-goose-cli
@@ -68,6 +92,7 @@ cloudflared
 cmake
 colima
 direnv
+dlvhdr/formulae/diffnav
 docker
 docker-compose
 eza
@@ -86,6 +111,7 @@ glow
 go
 graphviz
 grep
+gromgit/brewtils/taproom
 httpie
 ical-buddy
 imagemagick-full
@@ -94,15 +120,17 @@ jless
 jmeter
 jq
 lazygit
+lima-additional-guestagents
 llmfit
 llvm
 md5sha1sum
 modem-dev/tap/hunk
 neovim
 pastel
+php@8.2
 pipx
-pnpm
 poppler
+python@3.11
 python@3.14
 resvg
 ripgrep
@@ -117,7 +145,6 @@ tmux
 tree
 vite
 xh
-yarn
 yazi
 zoxide
 ```
@@ -141,15 +168,15 @@ font-symbols-only-nerd-font
 gcloud-cli
 ghostty
 iina
+lulu
 orbstack
 prisma-studio
-visual-studio-code
 wezterm
 ```
 
 The Brewfile also records Go, Cargo, and npm global tools that Homebrew Bundle
 detected: `cclogviewer`, `zoekt-index`, `ast-grep`, `tree-sitter-cli`,
-`@openai/codex`, `@rama_nigg/open-cursor`, `ai-agent-workflow`, and `corepack`.
+`corepack` and `playwright`.
 
 ## Tooling choices
 

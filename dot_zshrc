@@ -71,7 +71,7 @@ fi
 # Editor
 # ------------------------------------------------------------
 export EDITOR="nvim"
-export LAUNCH_EDITOR="code"
+export LAUNCH_EDITOR="nvim"
 
 # ------------------------------------------------------------
 # Android / Java

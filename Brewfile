@@ -1,11 +1,13 @@
-tap "anomalyco/tap"
-tap "atlassian/acli"
-tap "dlvhdr/formulae"
-tap "gromgit/brewtils"
-tap "modem-dev/tap"
-tap "nikitabobko/tap"
-tap "steipete/tap"
-tap "theboredteam/boring-notch", "https://github.com/TheBoredTeam/homebrew-boring-notch"
+tap "anomalyco/tap", trusted: true
+tap "atlassian/acli", trusted: true
+tap "dlvhdr/formulae", trusted: true
+tap "gromgit/brewtils", trusted: true
+tap "modem-dev/tap", trusted: true
+tap "nikitabobko/tap", trusted: true
+tap "steipete/tap", trusted: true
+tap "theboredteam/boring-notch", "https://github.com/TheBoredTeam/homebrew-boring-notch", trusted: true
+# Interpreted, interactive, object-oriented programming language
+brew "python@3.14"
 # Microsoft Azure CLI 2.0
 brew "azure-cli"
 # Clone of cat(1) with syntax highlighting and Git integration
@@ -60,8 +62,6 @@ brew "go"
 brew "graphviz"
 # GNU grep, egrep and fgrep
 brew "grep"
-# Interpreted, interactive, object-oriented programming language
-brew "python@3.14"
 # User-friendly cURL replacement (command-line HTTP client)
 brew "httpie"
 # Get events and tasks from the macOS calendar database
@@ -78,6 +78,8 @@ brew "jmeter"
 brew "jq"
 # Simple terminal UI for git commands
 brew "lazygit"
+# Additional guest agents for Lima
+brew "lima-additional-guestagents"
 # Find what models run on your hardware
 brew "llmfit"
 # Next-gen compiler infrastructure
@@ -88,10 +90,14 @@ brew "md5sha1sum"
 brew "neovim"
 # Command-line tool to generate, analyze, convert and manipulate colors
 brew "pastel"
+# General-purpose scripting language
+brew "php@8.2", link: true
 # Execute binaries from Python packages in isolated environments
 brew "pipx"
 # PDF rendering library (based on the xpdf-3.0 code base)
 brew "poppler"
+# Interpreted, interactive, object-oriented programming language
+brew "python@3.11"
 # SVG rendering tool and library
 brew "resvg"
 # Search tool like grep and The Silver Searcher
@@ -124,15 +130,21 @@ brew "yazi"
 brew "zoxide"
 # The AI coding agent built for the terminal.
 brew "anomalyco/tap/opencode", trusted: true
+# Software to interact with Atlassian Cloud from the terminal
+brew "atlassian/acli/acli"
+# Git diff pager based on delta but with a file tree, à la GitHub
+brew "dlvhdr/formulae/diffnav"
+# Interactive TUI for Homebrew
+brew "gromgit/brewtils/taproom"
 # Desktop-inspired terminal diff viewer for agent-authored changesets
 brew "modem-dev/tap/hunk", trusted: true
 # AeroSpace is an i3-like tiling window manager for macOS
-cask "nikitabobko/tap/aerospace", trusted:true
+cask "nikitabobko/tap/aerospace", trusted: true
 # Android SDK component
 cask "android-platform-tools"
 # Desktop password and login vault
 cask "bitwarden"
-# Not so boring notch That Rocks 🎸🎶 
+# Not so boring notch That Rocks
 cask "theboredteam/boring-notch/boring-notch", trusted: true
 # Open source IDE for exploring and testing APIs
 cask "bruno"
@@ -155,6 +167,8 @@ cask "gcloud-cli"
 cask "ghostty"
 # Free and open-source media player
 cask "iina"
+# Open-source firewall to block unknown outgoing connections
+cask "lulu"
 # Replacement for Docker Desktop
 cask "orbstack"
 # Visual database editor for Prisma projects
@@ -166,3 +180,4 @@ go "github.com/sourcegraph/zoekt/cmd/zoekt-index"
 cargo "ast-grep"
 cargo "tree-sitter-cli"
 npm "corepack"
+npm "playwright"

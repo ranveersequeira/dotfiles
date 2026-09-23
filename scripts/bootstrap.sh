@@ -4,6 +4,33 @@ set -euo pipefail
 repo_url="${DOTFILES_REPO_URL:-https://github.com/ranveersequeira/dotfiles.git}"
 repo_dir="${DOTFILES_DIR:-$HOME/dotfiles}"
 brewfile="$repo_dir/Brewfile"
+# Which third-party Homebrew taps/packages to trust before `brew bundle`:
+#   ask      - prompt (default when a terminal is available)
+#   brewfile - only entries marked `trusted: true` in the Brewfile
+#   all      - every tap listed in the Brewfile
+#   none     - skip; untrusted taps will fail to load
+trust_mode="${DOTFILES_TRUST:-ask}"
+
+usage() {
+  cat <<EOF
+Usage: bootstrap.sh [--trust=ask|brewfile|all|none]
+
+Environment: DOTFILES_REPO_URL, DOTFILES_DIR, DOTFILES_TRUST
+EOF
+}
+
+for arg in "$@"; do
+  case "$arg" in
+    --trust=*) trust_mode="${arg#--trust=}" ;;
+    -h|--help) usage; exit 0 ;;
+    *) printf 'Unknown option: %s\n' "$arg" >&2; usage >&2; exit 1 ;;
+  esac
+done
+
+case "$trust_mode" in
+  ask|brewfile|all|none) ;;
+  *) printf 'Invalid trust mode: %s\n' "$trust_mode" >&2; usage >&2; exit 1 ;;
+esac
 
 log() {
   printf '\n==> %s\n' "$*"
@@ -45,8 +72,67 @@ else
   git clone "$repo_url" "$repo_dir"
 fi
 
+brewfile_entries() {
+  # Print the quoted names of Brewfile lines of kind $1, optionally only trusted ones.
+  local kind="$1" trusted_only="${2:-}"
+  local pattern="^${kind} \""
+  [[ -n "$trusted_only" ]] && pattern="${pattern}.*trusted: *true"
+  grep -E "$pattern" "$brewfile" | sed -E 's/^[a-z]+ "([^"]+)".*/\1/' || true
+}
+
+trust_packages() {
+  local mode="$1" name
+
+  if [[ "$mode" == "ask" ]]; then
+    if [[ -r /dev/tty ]]; then
+      printf '\nThird-party taps in Brewfile:\n'
+      brewfile_entries tap | sed 's/^/  /'
+      printf '\nTrust which Homebrew taps/packages?\n'
+      printf '  [b] only entries marked trusted in Brewfile (default)\n'
+      printf '  [a] all taps listed in Brewfile\n'
+      printf '  [n] none\n> '
+      read -r reply </dev/tty || reply=""
+      case "$reply" in
+        a|A) mode=all ;;
+        n|N) mode=none ;;
+        *) mode=brewfile ;;
+      esac
+    else
+      mode=brewfile
+    fi
+  fi
+
+  case "$mode" in
+    none)
+      warn "Skipping brew trust; packages from untrusted taps may fail to install"
+      return
+      ;;
+    all)
+      log "Trusting all Brewfile taps"
+      while IFS= read -r name; do
+        [[ -n "$name" ]] && brew trust --tap "$name"
+      done < <(brewfile_entries tap)
+      ;;
+    brewfile)
+      log "Trusting Brewfile entries marked trusted"
+      while IFS= read -r name; do
+        [[ -n "$name" ]] && brew trust --tap "$name"
+      done < <(brewfile_entries tap trusted)
+      ;;
+  esac
+
+  # Individually trusted packages are honored in every mode except none.
+  while IFS= read -r name; do
+    [[ -n "$name" ]] && brew trust --formula "$name"
+  done < <(brewfile_entries brew trusted)
+  while IFS= read -r name; do
+    [[ -n "$name" ]] && brew trust --cask "$name"
+  done < <(brewfile_entries cask trusted)
+}
+
 log "Installing Homebrew packages"
 brew update
+trust_packages "$trust_mode"
 brew bundle --file "$brewfile"
 
 if ! command -v chezmoi >/dev/null 2>&1; then
