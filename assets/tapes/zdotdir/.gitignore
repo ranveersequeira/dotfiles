@@ -1,0 +1,4 @@
+# zsh writes these when a demo is recorded
+*
+!.zshrc
+!.gitignore
