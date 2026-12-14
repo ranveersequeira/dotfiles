@@ -233,7 +233,6 @@ trs() {
 # ------------------------------------------------------------
 # AI tools
 # ------------------------------------------------------------
-alias cx="codex --dangerously-bypass-approvals-and-sandbox"
 alias cl="claude --allow-dangerously-skip-permissions"
 
 # ------------------------------------------------------------
@@ -290,29 +289,17 @@ autoload -Uz add-zsh-hook
 # Worktree + tmux helper
 # ------------------------------------------------------------
 tw() {
-  local name is_git
-  name="$(basename "$PWD")"
-
-  if git rev-parse --show-toplevel >/dev/null 2>&1; then
-    is_git=1
-    name="$(basename "$(git rev-parse --show-toplevel)")"
-  else
-    is_git=0
+  local root name
+  root=$(git rev-parse --show-toplevel 2>/dev/null)
+  name=${${${root:-$PWD}:t}//[.:]/_}
+  if ! tmux has-session -t "=$name" 2>/dev/null; then
+    if [[ -n $root ]]; then # repo: Claude left, nvim right (same as prefix C)
+      tmux new-session -d -s "$name" -c "$PWD" -n code claude \; split-window -h -l 58% -c "$PWD" nvim
+    else
+      tmux new-session -d -s "$name" -c "$PWD"
+    fi
   fi
-
-  if tmux has-session -t "$name" 2>/dev/null; then
-    tmux attach -t "$name"
-    return
-  fi
-
-  tmux new-session -d -s "$name"
-
-  if [[ "$is_git" -eq 1 ]]; then
-    tmux split-window -h -t "$name":1
-    tmux select-layout -t "$name":1 even-horizontal
-  fi
-
-  tmux attach -t "$name"
+  if [[ -n $TMUX ]]; then tmux switch-client -t "=$name"; else tmux attach -t "=$name"; fi
 }
 
 wtm() {
@@ -348,12 +335,3 @@ alias w="wtm"
 # Added by Antigravity CLI installer
 export PATH="/Users/ranveer.kumar/.local/bin:$PATH"
 export CODE_EDITOR="nvim"
-
-# New worktree -> its own tmux session: Claude left, nvim right. Usage: wtc feat-x
-wtc() {
-  wt switch -c "$@" || return
-  local name=${${PWD:t}//[.:]/_}
-  tmux has-session -t "=$name" 2>/dev/null ||
-    tmux new-session -d -s "$name" -c "$PWD" -n code claude \; split-window -h -l 58% -c "$PWD" nvim
-  if [[ -n $TMUX ]]; then tmux switch-client -t "=$name"; else tmux attach -t "=$name"; fi
-}

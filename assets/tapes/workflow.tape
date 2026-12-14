@@ -20,7 +20,7 @@ Type "tmux set -g status-right '#[fg=#282828,bg=#fabd2f,bold] %H:%M '; clear" En
 Sleep 1s
 Show
 
-Type "nvim dot_wezterm.lua" Sleep 300ms Enter
+Type "nvim dot_tmux.conf" Sleep 300ms Enter
 Sleep 4s
 Type " ff" Sleep 1.5s
 Type@120ms "tmux" Sleep 2s

@@ -26,7 +26,7 @@ Type "ltree dot_config/nvim/lua" Sleep 300ms Enter
 Sleep 3s
 
 Type "clear" Enter
-Type "cat --paging=never -r 1:24 dot_wezterm.lua" Sleep 300ms Enter
+Type "cat --paging=never -r 1:24 dot_tmux.conf" Sleep 300ms Enter
 Sleep 4s
 
 Type "clear" Enter

@@ -1,405 +1,234 @@
 <h1 align="center">dotfiles</h1>
 
 <p align="center">
-  <b>A terminal-first macOS dev environment — Ghostty · tmux · Neovim (LazyVim) · AeroSpace — managed with chezmoi.</b><br/>
-  One command to bootstrap a new Mac. Gruvbox everywhere. The mouse is a last resort.
+  <b>A keyboard-first macOS setup: AeroSpace · Ghostty · tmux · Neovim · Claude Code</b><br/>
+  One command to set up a new Mac. Gruvbox everywhere. Managed with chezmoi.
 </p>
 
 <p align="center">
   <img src="https://img.shields.io/badge/macOS-Apple_Silicon-ebdbb2?style=flat-square&logo=apple&logoColor=white&labelColor=282828" />
-  <a href="https://www.chezmoi.io/"><img src="https://img.shields.io/badge/managed_with-chezmoi-b8bb26?style=flat-square&labelColor=282828" /></a>
-  <a href="https://www.lazyvim.org/"><img src="https://img.shields.io/badge/Neovim-LazyVim-8ec07c?style=flat-square&logo=neovim&logoColor=white&labelColor=282828" /></a>
+  <a href="https://nikitabobko.github.io/AeroSpace/guide"><img src="https://img.shields.io/badge/WM-AeroSpace-d3869b?style=flat-square&labelColor=282828" /></a>
+  <a href="https://ghostty.org/"><img src="https://img.shields.io/badge/terminal-Ghostty-83a598?style=flat-square&labelColor=282828" /></a>
   <a href="https://github.com/tmux/tmux"><img src="https://img.shields.io/badge/tmux-TPM-fabd2f?style=flat-square&logo=tmux&logoColor=white&labelColor=282828" /></a>
-  <a href="https://ghostty.org/"><img src="https://img.shields.io/badge/terminal-Ghostty_%7C_WezTerm-83a598?style=flat-square&labelColor=282828" /></a>
-  <a href="https://github.com/nikitabobko/AeroSpace"><img src="https://img.shields.io/badge/WM-AeroSpace-d3869b?style=flat-square&labelColor=282828" /></a>
-  <img src="https://img.shields.io/badge/theme-Gruvbox-fe8019?style=flat-square&labelColor=282828" />
-  <img src="https://img.shields.io/github/last-commit/ranveersequeira/dotfiles?style=flat-square&labelColor=282828&color=a89984" />
+  <a href="https://www.lazyvim.org/"><img src="https://img.shields.io/badge/Neovim-LazyVim-8ec07c?style=flat-square&logo=neovim&logoColor=white&labelColor=282828" /></a>
+  <a href="https://docs.anthropic.com/en/docs/claude-code"><img src="https://img.shields.io/badge/AI-Claude_Code-fe8019?style=flat-square&labelColor=282828" /></a>
+  <a href="https://www.chezmoi.io/"><img src="https://img.shields.io/badge/managed_with-chezmoi-b8bb26?style=flat-square&labelColor=282828" /></a>
 </p>
 
-## Demo
+<p align="center">
+  <img src="./assets/workflow.gif" alt="tmux and Neovim workflow" width="49%" />
+  <img src="./assets/shell.gif" alt="zsh shell" width="49%" />
+</p>
 
-**tmux + Neovim** — LazyVim file picker, tmux splits (`prefix /` and `prefix ,`), zoom (`prefix z`), and seamless `Ctrl+h/j/k/l` navigation between Neovim and tmux panes:
+---
 
-<p align="center"><img src="./assets/workflow.gif" alt="tmux and Neovim workflow demo" width="900" /></p>
-
-**Shell** — zap prompt with git status, `eza` listings and trees, `bat` previews, and Television fuzzy finding:
-
-<p align="center"><img src="./assets/shell.gif" alt="zsh shell demo" width="900" /></p>
-
-<sub>Both demos are recorded with <a href="https://github.com/charmbracelet/vhs">vhs</a> from the real config in this repo — see <a href="#recording-the-demos">Recording the demos</a>.</sub>
-
-## Contents
-
-- [One-command setup](#one-command-setup)
-- [What is managed](#what-is-managed)
-- [Repo layout](#repo-layout)
-- [Keybinding cheatsheet](#keybinding-cheatsheet)
-- [Shell aliases](#shell-aliases)
-- [Homebrew packages](#homebrew-packages)
-- [Tooling choices](#tooling-choices)
-- [Common commands](#common-commands)
-- [Recording the demos](#recording-the-demos)
-- [Notes](#notes)
-
-## About
-
-Personal macOS development environment managed with
-[chezmoi](https://www.chezmoi.io/). This repository is the source state for the
-files that should be reproducible across machines.
-
-Git identity and global Git configuration are intentionally not managed here.
-Keep those values machine-local or add them through a private/secrets flow.
-
-## One-command setup
-
-On a new macOS machine, run:
+## Install
 
 ```sh
 /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/ranveersequeira/dotfiles/main/scripts/bootstrap.sh)"
 ```
 
-The bootstrap script installs Homebrew if needed, clones or updates this repo at
-`~/dotfiles`, installs the packages in `Brewfile`, installs Zap/Bun/TPM support
-referenced by the shell and tmux config, initializes chezmoi, applies the
-dotfiles, enables this repo's Git hooks, and attempts a first Neovim plugin
-sync.
+This installs Homebrew and everything in the `Brewfile`, clones this repo to `~/dotfiles`, and applies the configs with chezmoi. It also sets up the tmux and Neovim plugins.
 
-If the repo should live somewhere else, override the location:
+<details>
+<summary>Options: install location and Homebrew tap trust</summary>
+
+<br/>
 
 ```sh
-DOTFILES_DIR="$HOME/src/dotfiles" /bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/ranveersequeira/dotfiles/main/scripts/bootstrap.sh)"
+DOTFILES_DIR="$HOME/src/dotfiles" ./scripts/bootstrap.sh   # clone somewhere else
+./scripts/bootstrap.sh --trust=brewfile                    # or DOTFILES_TRUST=brewfile
 ```
 
-### Trusting third-party taps
-
-Homebrew only loads formulae and casks from non-official taps once they are
-trusted (`brew trust`). Before `brew bundle` runs, the bootstrap asks which
-taps and packages to trust:
-
-| Mode | What gets trusted |
+| `--trust=` | What gets trusted before `brew bundle` |
 | --- | --- |
-| `ask` (default) | Prompt on the terminal; falls back to `brewfile` when there is no TTY. |
-| `brewfile` | Only taps, formulae, and casks marked `trusted: true` in `Brewfile`. |
-| `all` | Every tap listed in `Brewfile`, plus the individually trusted packages. |
-| `none` | Nothing; packages from untrusted taps will fail to install. |
+| `ask` (default) | Asks you. Without a terminal it falls back to `brewfile`. |
+| `brewfile` | Only the entries marked `trusted: true`. |
+| `all` | Every tap in the Brewfile. |
+| `none` | Nothing. Packages from untrusted taps won't install. |
 
-Pick a mode up front with a flag or `DOTFILES_TRUST`:
+</details>
 
-```sh
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/ranveersequeira/dotfiles/main/scripts/bootstrap.sh)" _ --trust=all
-DOTFILES_TRUST=brewfile ~/dotfiles/scripts/bootstrap.sh
-```
+---
 
-Check or adjust trust later with `brew trust --json=v1`, `brew trust --tap <tap>`,
-and `brew untrust --tap <tap>`.
+## How it fits together
 
-## What is managed
-
-| Source file | Target | Why it is here | Docs |
-| --- | --- | --- | --- |
-| `dot_zshrc` | `~/.zshrc` | Shell startup, PATH setup, plugin loading, completions, aliases, editor defaults, and local tool integrations. | [Zsh](https://zsh.sourceforge.io/Doc/) |
-| `dot_tmux.conf` | `~/.tmux.conf` | tmux prefix, vi-style copy mode, pane/window bindings, status line, and TPM plugins. | [tmux](https://man7.org/linux/man-pages/man1/tmux.1.html), [TPM](https://github.com/tmux-plugins/tpm) |
-| `dot_wezterm.lua` | `~/.wezterm.lua` | WezTerm terminal theme, font, tmux auto-session startup, tab/pane bindings, and link handling. | [WezTerm](https://wezfurlong.org/wezterm/config/files.html) |
-| `dot_config/ghostty/config` | `~/.config/ghostty/config` | Ghostty terminal font, Gruvbox theme, macOS window behavior, keybinds, and terminal env. | [Ghostty](https://ghostty.org/docs/config) |
-| `dot_config/nvim/` | `~/.config/nvim/` | Neovim setup based on LazyVim, including plugin lockfiles and editor configuration. | [Neovim](https://neovim.io/doc/), [LazyVim](https://www.lazyvim.org/) |
-| `dot_config/opencode/opencode.jsonc` | `~/.config/opencode/opencode.jsonc` | OpenCode provider/model configuration, currently restricted to NVIDIA through `NVIDIA_API_KEY`. | [OpenCode config](https://opencode.ai/docs/config/), [OpenCode providers](https://opencode.ai/docs/providers/) |
-| `dot_config/television/config.toml` | `~/.config/television/config.toml` | Television UI, Gruvbox theme, keybindings, history, and shell channel preferences. | [Television configuration](https://alexpasmantier.github.io/television/user-guide/configuration/) |
-| `dot_aerospace.toml` | `~/.aerospace.toml` | AeroSpace tiling window manager layout, workspace, monitor, and movement bindings. | [AeroSpace](https://nikitabobko.github.io/AeroSpace/guide) |
-| `dot_config/tmux/scripts/` | `~/.config/tmux/scripts/` | Small tmux helper scripts, including calendar/status integration. | [tmux status line](https://man7.org/linux/man-pages/man1/tmux.1.html#STATUS_LINE) |
-| `.chezmoi.toml.tmpl` | chezmoi config template | Keeps chezmoi pointed at this source directory. | [chezmoi config](https://www.chezmoi.io/reference/configuration-file/) |
-| `.chezmoiignore` | chezmoi ignore rules | Keeps repo-only files like this README and local hooks out of the applied home state. | [chezmoi ignore](https://www.chezmoi.io/reference/special-files/chezmoiignore/) |
-| `.githooks/` | repo hooks | Applies the source state after commits, merges, and checkouts in this repo. | [Git hooks](https://git-scm.com/docs/githooks) |
-| `Brewfile` | Homebrew bundle | Recreates the installed CLI/app/font package set with `brew bundle`. | [Homebrew Bundle](https://docs.brew.sh/Brew-Bundle-and-Brewfile) |
-| `scripts/bootstrap.sh` | setup entry point | Automates Homebrew, package install, chezmoi init/apply, and first-run plugin setup. | [Homebrew install](https://brew.sh/), [chezmoi init](https://www.chezmoi.io/reference/commands/init/) |
-
-## Repo layout
+Each layer has its own modifier key, so no shortcut gets caught by the wrong layer.
 
 ```text
-.
-├── Brewfile                     # brew bundle snapshot (formulae, casks, taps, go/cargo/npm tools)
-├── dot_zshrc                    # → ~/.zshrc
-├── dot_tmux.conf                # → ~/.tmux.conf
-├── dot_wezterm.lua              # → ~/.wezterm.lua
-├── dot_aerospace.toml           # → ~/.aerospace.toml
-├── dot_config/
-│   ├── ghostty/config           # → ~/.config/ghostty/config
-│   ├── nvim/                    # → ~/.config/nvim (LazyVim)
-│   ├── opencode/opencode.jsonc  # → ~/.config/opencode/opencode.jsonc
-│   ├── television/config.toml   # → ~/.config/television/config.toml
-│   └── tmux/scripts/            # → ~/.config/tmux/scripts (status-line helpers)
-├── scripts/
-│   ├── bootstrap.sh             # one-command machine setup
-│   └── record-demos.sh          # re-render the README GIFs with vhs
-├── assets/                      # README demo GIFs + vhs tapes (not applied to $HOME)
-└── .githooks/                   # chezmoi apply after commit / merge / checkout
+┌─────────────────────────────────────────────────────────────┐
+│ AeroSpace      windows & workspaces              Alt + …    │
+│ ┌─────────────────────────────────────────────────────────┐ │
+│ │ Ghostty      starts straight into tmux                  │ │
+│ │ ┌─────────────────────────────────────────────────────┐ │ │
+│ │ │ tmux       sessions & panes      Ctrl-a · Ctrl-hjkl │ │ │
+│ │ │ ┌──────────────────────┐ ┌────────────────────────┐ │ │ │
+│ │ │ │ Claude Code          │ │ Neovim         Space … │ │ │ │
+│ │ │ │ /ide ◄── diffs ──────┼─┼─► claudecode.nvim      │ │ │ │
+│ │ │ └──────────────────────┘ └────────────────────────┘ │ │ │
+│ │ └─────────────────────────────────────────────────────┘ │ │
+│ └─────────────────────────────────────────────────────────┘ │
+└─────────────────────────────────────────────────────────────┘
 ```
 
-## Keybinding cheatsheet
+**Typical flow:** `w switch -c my-feature` creates a git worktree. It opens a tmux session for it with Claude on the left and Neovim on the right. Run `/ide` in Claude so its edits open as diffs in Neovim.
 
-### tmux
+---
 
-Prefix is **`Ctrl+\`** (secondary prefix **`Ctrl+a`**).
+## Keybindings
 
-| Keys | Action |
-| --- | --- |
-| `prefix /` | Split pane left/right |
-| `prefix ,` | Split pane top/bottom |
-| `prefix z` | Zoom / unzoom pane |
-| `Ctrl+h/j/k/l` | Move between tmux panes **and** Neovim splits (vim-tmux-navigator) |
-| `Ctrl+Space` | Jump to the previous pane |
-| `prefix ←↓↑→` / `prefix Ctrl+←↓↑→` | Resize pane by 2 / 10 cells (repeatable) |
-| `prefix Space` | Cycle layouts |
-| `prefix Alt+1…5` | even-horizontal · even-vertical · main-horizontal · main-vertical · tiled |
-| `prefix o` | Session picker with zoxide (tmux-sessionx) |
-| `prefix p` | Floating scratch pane (tmux-floax) |
-| `prefix t` | New named session |
-| `prefix x` | Kill session (with confirmation) |
-| `prefix [` then `v` / `y` | Copy mode → begin selection → yank to macOS clipboard |
-| `prefix r` | Reload `~/.tmux.conf` |
+<details open>
+<summary><b>AeroSpace</b>: windows and workspaces</summary>
 
-Plugins: tpm, tmux-sensible, tmux-yank, tmux-thumbs, tmux-fzf, tmux-fzf-url, tmux-sessionx, tmux-floax,
-vim-tmux-navigator, tmux-notify.
-
-### AeroSpace
+<br/>
 
 | Keys | Action |
 | --- | --- |
-| `Alt+h/j/k/l` | Focus window left/down/up/right |
-| `Alt+Shift+h/j/k/l` | Move window left/down/up/right |
-| `Alt+1…0` | Switch to workspace 1–10 |
-| `Alt+Shift+1…0` | Move window to workspace 1–10 |
-| `Alt+/` | Tiles layout (toggle horizontal/vertical) |
-| `Alt+,` | Accordion layout (toggle horizontal/vertical) |
-| `Alt+f` / `Alt+Shift+f` | Floating / tiling |
-| `Alt+-` / `Alt+=` | Shrink / grow window |
-| `` Alt+` `` | Back-and-forth between last two workspaces |
-| `Alt+Shift+Tab` | Move workspace to next monitor |
-| `Alt+b` | New Google Chrome window |
-| `Alt+Shift+;` | Service mode: `r` reload · `f` flatten tree · `Shift+f` toggle floating · `Backspace` close all but current |
+| `Alt h/j/k/l` | Focus window |
+| `Alt Shift h/j/k/l` | Move window |
+| `Alt 1…0` · `Alt Shift 1…0` | Go to workspace · send window to workspace |
+| `` Alt ` `` | Back to previous workspace |
+| `Alt Enter` | New Ghostty window (works from any app) |
+| `Alt b` | New Chrome window |
+| `Alt /` · `Alt ,` | Tiles · accordion layout |
+| `Alt f` · `Alt Shift f` | Float · tile |
+| `Alt -` · `Alt =` | Shrink · grow |
+| `Alt r` then `h/j/k/l` | Resize mode (`Esc` to leave) |
+| `Alt Shift Tab` | Move workspace to next monitor |
+| `Alt Shift ;` | Service mode: `r` reload · `f` flatten · `Backspace` close others |
 
-Workspace 10 is pinned to the secondary monitor.
+Chrome opens on workspace **1**, Ghostty on **2**, Slack on **3**. A yellow border ([JankyBorders](https://github.com/FelixKratz/JankyBorders)) marks the focused window.
 
-### Neovim (on top of LazyVim defaults)
+</details>
 
-Leader is **`Space`**.
+<details open>
+<summary><b>tmux</b>: prefix is <code>Ctrl-a</code></summary>
 
-| Keys | Action |
-| --- | --- |
-| `<leader>/` | Toggle comment (line or selection) |
-| `<leader>ff` / `<leader>fg` | Find files / live grep (root dir) |
-| `<leader>e` | File explorer |
-| `]e` / `[e` | Next / previous **error** |
-| `]w` / `[w` | Next / previous **warning** |
-| `<leader>xd` / `<leader>xq` | Buffer / workspace diagnostics list |
-| `Alt+j` / `Alt+k` (or `<leader>j` / `<leader>k`) | Move 10 lines down / up |
-| `Alt+d` / `Alt+u` | Half-page down / up, centered |
-| `Ctrl+h/j/k/l` | Move between splits and tmux panes |
-
-Colorscheme: gruvbox. Extra plugins live in `dot_config/nvim/lua/plugins/` (bufferline, neo-tree, snacks,
-opencode, tmux-navigator).
-
-### Ghostty
+<br/>
 
 | Keys | Action |
 | --- | --- |
-| `Alt+Enter` | New window |
-| `Alt+Shift+Enter` | New tab |
-| `Cmd+k` | Clear screen |
+| `Ctrl h/j/k/l` | Move between tmux panes **and** Neovim splits |
+| `Ctrl \` · `Ctrl Space` | Last pane |
+| `prefix s` | Session picker (sesh + zoxide) |
+| `prefix C` | New window: Claude left, Neovim right |
+| `prefix /` · `prefix ,` | Split left/right · top/bottom |
+| `prefix z` | Zoom pane |
+| `prefix N` | Next layout |
+| `prefix ←↓↑→` | Resize by 2 (with `Ctrl`: by 10) |
+| `prefix Ctrl-p` · `prefix Ctrl-n` | Previous · next window |
+| `prefix p` | Floating scratch pane |
+| `prefix Space` | Hint-copy text on screen (thumbs) |
+| `prefix u` | Open a URL from the pane |
+| `prefix t` · `prefix x` | New named session · kill session |
+| `prefix [` then `v` / `y` | Copy mode, select, copy to clipboard |
+| `prefix r` | Reload config |
 
-When Ghostty starts, the shell attaches to (or creates) the `main` tmux session automatically.
+Plugins: tpm · tmux-yank · tmux-thumbs · tmux-fzf-url · tmux-floax · vim-tmux-navigator · tmux-notify
 
-## Shell aliases
+</details>
 
-Zsh runs in **vi mode** (`jj` → normal mode, block/beam cursor per mode).
+<details open>
+<summary><b>Neovim</b>: LazyVim, leader is <code>Space</code></summary>
 
-| Alias | Expands to |
+<br/>
+
+| Keys | Action |
 | --- | --- |
-| `ls` · `l` · `lt` · `ltree` | `eza` with icons + git status (`l` long + hidden, `lt`/`ltree` 2-level tree) |
-| `cat` | `bat` |
-| `gg` | `lazygit` |
-| `gcb` · `gnb` · `gcm` · `gp` | checkout · checkout -b · commit -m · pull |
-| `gwa` · `gwr` · `gwl` | git worktree add · remove · list |
-| `tw` | Attach to (or create) a tmux session named after the current repo — git repos open with a side-by-side split |
-| `w` | `wt …` (worktrunk) then `tw` — create/switch a worktree and land in its tmux session |
-| `fkport <port>` | Kill whatever is listening on a TCP port |
-| `npm` · `nr` · `rnpm` | `pnpm` · `pnpm run` · the real `npm` |
+| `Space e` | File explorer |
+| `Space ff` · `Space fg` | Find file · grep |
+| `Space /` | Toggle comment |
+| `Space w` · `Space x` | Save · close buffer |
+| `Space wf` | Format file |
+| `Space h` | Clear search highlight |
+| `Space j` · `Space k` | Down · up 10 lines |
+| `Alt d` · `Alt u` | Half page down · up, centred |
+| `]e` `[e` · `]w` `[w` | Next/previous error · warning |
+| `Space xd` · `Space xq` | Buffer · workspace diagnostics |
+| `Space ab` | Add file to Claude |
+| `Space as` | Send selection to Claude (visual mode) |
+| `Space aa` · `Space ad` | Accept · reject Claude's diff |
+
+</details>
+
+<details>
+<summary><b>Ghostty</b></summary>
+
+<br/>
+
+| Keys | Action |
+| --- | --- |
+| `Alt Shift Enter` | New tab |
+| `Cmd k` | Clear screen |
+| `Shift Enter` | Newline in Claude Code (passed through tmux) |
+
+New windows attach to the tmux session for the current directory (`~/.local/bin/tmux-auto-session`).
+
+</details>
+
+<details>
+<summary><b>Shell</b>: zsh in vi mode (<code>jj</code> to escape)</summary>
+
+<br/>
+
+| Command | Does |
+| --- | --- |
+| `w …` | `wt …` (worktrunk), then `tw` |
+| `tw` | Open or switch to the tmux session for this repo (Claude + Neovim) |
+| `cl` | Claude Code |
+| `gg` | lazygit |
+| `ls` · `l` · `lt` | eza · long + hidden · tree |
+| `cat` | bat |
+| `gcb` · `gp` · `gwa` · `gwl` | checkout · pull · worktree add · worktree list |
+| `npm` · `nr` | pnpm · pnpm run |
 | `dcb` · `dcu` · `dcl` | docker-compose build · up · logs |
-| `ks` · `trn` · `trw` | tmux kill-session · rename-session · rename-window |
-| `cx` · `cl` | Codex / Claude Code (permission prompts disabled — use with care) |
-| `http` | `xh` |
-| `..` … `......` | Go up 1–5 directories |
-
-## Homebrew packages
-
-`Brewfile` is the installable package snapshot. Reinstall everything from it
-with:
-
-```sh
-brew bundle --file "$HOME/dotfiles/Brewfile"
-```
-
-<details>
-<summary><b>Formulae</b> captured from this machine</summary>
-
-```text
-anomalyco/tap/opencode
-atlassian/acli/acli
-azure-cli
-bat
-block-goose-cli
-carapace
-chezmoi
-cloudflared
-cmake
-colima
-direnv
-dlvhdr/formulae/diffnav
-docker
-docker-compose
-eza
-fastfetch
-fd
-ffmpeg-full
-figlet
-fnm
-fzf
-gcc
-gemini-cli
-gh
-git-delta
-glab
-glow
-go
-graphviz
-grep
-gromgit/brewtils/taproom
-httpie
-ical-buddy
-imagemagick-full
-jaq
-jless
-jmeter
-jq
-lazygit
-lima-additional-guestagents
-llmfit
-llvm
-md5sha1sum
-modem-dev/tap/hunk
-neovim
-pastel
-php@8.2
-pipx
-poppler
-python@3.11
-python@3.14
-resvg
-ripgrep
-rtk
-rust
-sesh
-sevenzip
-superfile
-television
-tldr
-tmux
-tree
-vite
-xh
-yazi
-zoxide
-```
+| `http` | xh |
+| `fkport 3000` | Kill whatever is listening on a port |
+| `..` … `......` | Up 1–5 directories |
 
 </details>
 
-<details>
-<summary><b>Casks</b> captured from this machine</summary>
+---
 
-```text
-aerospace
-android-platform-tools
-bitwarden
-boring-notch
-bruno
-caffeine
-charles@4
-codex
-codexbar
-connectiq-sdk-manager
-font-fira-code-nerd-font
-font-jetbrains-mono-nerd-font
-font-symbols-only-nerd-font
-gcloud-cli
-ghostty
-iina
-lulu
-orbstack
-prisma-studio
-wezterm
+## What's in here
+
+| File | Goes to |
+| --- | --- |
+| `dot_aerospace.toml` | `~/.aerospace.toml` |
+| `dot_config/ghostty/config` | `~/.config/ghostty/config` |
+| `dot_tmux.conf` | `~/.tmux.conf` |
+| `dot_config/tmux/scripts/` | `~/.config/tmux/scripts/` (calendar in status bar) |
+| `dot_config/nvim/` | `~/.config/nvim/` |
+| `dot_config/television/` | `~/.config/television/` |
+| `dot_zshrc` | `~/.zshrc` |
+| `Brewfile` | Every Homebrew package, cask and font |
+| `scripts/bootstrap.sh` | The install script |
+| `.githooks/` | Runs `chezmoi apply` after each commit, merge and checkout |
+| `assets/` | README GIFs and their recording scripts (not applied) |
+
+Secrets live in `~/.config/secrets/env`, which the shell loads and this repo never tracks. Git identity isn't managed here either.
+
+---
+
+## Everyday commands
+
+```sh
+chezmoi diff                      # what would change in $HOME
+chezmoi re-add ~/.tmux.conf       # pull a live edit back into the repo
+chezmoi apply                     # push the repo to $HOME
+brew bundle --file ~/dotfiles/Brewfile                 # install missing packages
+brew bundle dump --file ~/dotfiles/Brewfile --force    # snapshot what's installed
 ```
+
+<details>
+<summary>Re-recording the GIFs</summary>
+
+<br/>
+
+```sh
+brew install vhs && scripts/record-demos.sh
+```
+
+The scripts in `assets/tapes/` load the real config with an empty shell history. They use a private tmux socket so your sessions aren't touched, and they swap the calendar for a clock so meeting names stay out of the GIFs.
 
 </details>
-
-The Brewfile also records Go, Cargo, and npm global tools that Homebrew Bundle
-detected: `cclogviewer`, `zoekt-index`, `ast-grep`, `tree-sitter-cli`,
-`corepack` and `playwright`.
-
-## Tooling choices
-
-- [chezmoi](https://www.chezmoi.io/) keeps dotfiles declarative and makes it
-  easy to diff, apply, and re-add files from `$HOME`.
-- [Zap](https://www.zapzsh.com/) loads Zsh plugins without making `.zshrc`
-  depend on a large framework.
-- [Carapace](https://carapace.sh/) provides cross-shell command completions.
-- [fnm](https://github.com/Schniz/fnm), [pnpm](https://pnpm.io/), and
-  [Bun](https://bun.sh/docs) cover JavaScript runtime/package workflows.
-- [zoxide](https://github.com/ajeetdsouza/zoxide) improves directory jumping.
-- [Television](https://github.com/alexpasmantier/television) provides terminal
-  fuzzy finding, path completion, and shell history search.
-- [eza](https://eza.rocks/) and [bat](https://github.com/sharkdp/bat) replace
-  common listing and file preview commands with richer defaults.
-- [AeroSpace](https://nikitabobko.github.io/AeroSpace/guide) gives macOS an
-  i3-like tiling workflow.
-- [OpenCode](https://opencode.ai/docs/) keeps CLI agent provider and model
-  defaults in versioned config while loading the API key from the environment.
-- [Homebrew Bundle](https://docs.brew.sh/Brew-Bundle-and-Brewfile) turns the
-  installed package set into a repeatable `Brewfile`.
-
-## Common commands
-
-```sh
-/bin/bash -c "$(curl -fsSL https://raw.githubusercontent.com/ranveersequeira/dotfiles/main/scripts/bootstrap.sh)"
-brew bundle --file "$HOME/dotfiles/Brewfile"
-chezmoi status
-chezmoi diff
-chezmoi apply
-chezmoi edit --apply ~/.tmux.conf
-chezmoi re-add ~/.tmux.conf
-brew bundle dump --file Brewfile --force
-```
-
-The local Git hooks in `.githooks/` run `chezmoi apply --source "$HOME/dotfiles"`
-after commits, merges, and checkouts in this repo.
-
-## Recording the demos
-
-The GIFs above are scripted with [vhs](https://github.com/charmbracelet/vhs), so they can be re-rendered
-whenever the config changes:
-
-```sh
-brew install vhs
-scripts/record-demos.sh
-```
-
-- `assets/tapes/shell.tape` and `assets/tapes/workflow.tape` drive the recordings.
-- They load the real `~/.zshrc` through `assets/tapes/zdotdir/`, which starts with an **empty shell
-  history**, so autosuggestions never surface past commands.
-- tmux runs on a private socket (`tmux -L vhsdemo`) so your live sessions are untouched, and the
-  calendar segment of the status line is replaced with a clock so meeting titles never end up in a GIF.
-- `assets/` is in `.chezmoiignore`, so none of this is applied to `$HOME`.
-
-## Notes
-
-Keep machine-local tokens and private values out of managed files. The shell
-loads optional secrets from `~/.config/secrets/env`, which should not be tracked
-in this repository.
