@@ -34,14 +34,32 @@ confirm-close-surface = false
 # =========================
 # KEYBINDS
 # =========================
-keybind = alt+enter=new_window
 keybind = alt+shift+enter=new_tab
 keybind = cmd+c=copy_to_clipboard:mixed
 keybind = cmd+v=paste_from_clipboard
 keybind = cmd+k=clear_screen
+keybind = shift+enter=text:\x1b[13;2u
+
+# =========================
+# INPUT
+# =========================
+# Option sends Alt (needed for tmux M-1..M-5); right Option still types special chars
+macos-option-as-alt = left
+mouse-hide-while-typing = true
+
+# =========================
+# SHELL INTEGRATION
+# =========================
+# ssh-terminfo/ssh-env make xterm-ghostty work on remote hosts (replaces TERM override)
+# no-cursor keeps the block cursor set above
+shell-integration-features = ssh-terminfo,ssh-env,no-cursor
+
+# =========================
+# STARTUP (was WezTerm's default_prog)
+# =========================
+command = /bin/bash -lc $HOME/.local/bin/tmux-auto-session
 
 # =========================
 # ENV
 # =========================
-env = TERM=xterm-256color
 env = COLORTERM=truecolor

@@ -1,27 +1,5 @@
 -- File: ~/.config/nvim/lua/plugins/custom.lua
 
--- This function sets your core editor options, translated from your LunarVim config.
--- It's a clean way to manage vim.opt settings in LazyVim.
-vim.api.nvim_create_autocmd("VimEnter", {
-  pattern = "*",
-  callback = function()
-    vim.opt.relativenumber = true
-    vim.opt.breakindent = true
-    vim.opt.wrap = true
-    vim.opt.scrolloff = 8
-    vim.opt.number = true
-    vim.opt.softtabstop = 4
-    vim.opt.expandtab = true
-    vim.opt.smartindent = true
-    vim.opt.tabstop = 2
-    vim.opt.shiftwidth = 2
-    vim.opt.foldmethod = "indent"
-    vim.opt.foldlevel = 80
-    vim.opt.conceallevel = 2
-    vim.opt.concealcursor = 'nc'
-  end,
-})
-
 return {
   {
     "LazyVim/LazyVim",
@@ -70,7 +48,7 @@ return {
       -- ✅ 🔁 Reuse LazyVim's default grep (previously on <leader>/)
       {
         "<leader>fw",
-        "<cmd>Telescope live_grep<cr>",
+        function() LazyVim.pick("live_grep")() end,
         desc = "Grep (root dir)",
       },
 

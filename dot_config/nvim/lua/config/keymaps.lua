@@ -30,8 +30,6 @@ map("n", "[w", function()
   vim.diagnostic.jump({ count = -1, severity = vim.diagnostic.severity.WARN })
 end, { desc = "Previous Warning" })
 
-map({ "n", "x" }, "<M-j>", "10j", { desc = "Move Down 10 Lines" })
-map({ "n", "x" }, "<M-k>", "10k", { desc = "Move Up 10 Lines" })
 map({ "n", "x" }, "<leader>j", "10j", { desc = "Move Down 10 Lines" })
 map({ "n", "x" }, "<leader>k", "10k", { desc = "Move Up 10 Lines" })
 map("n", "<M-d>", "<C-d>zz", { desc = "Page Down Centered" })

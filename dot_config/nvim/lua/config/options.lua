@@ -5,3 +5,19 @@
 vim.opt.termguicolors = true
 vim.opt.guicursor = ""
 vim.o.background = "dark"
+
+local o = vim.opt
+o.relativenumber = true
+o.number = true
+o.wrap = true
+o.breakindent = true
+o.scrolloff = 8
+o.expandtab = true
+o.smartindent = true
+o.tabstop = 2
+o.shiftwidth = 2
+o.softtabstop = 2
+o.foldmethod = "indent"
+o.foldlevel = 99
+o.conceallevel = 2
+o.concealcursor = "nc"

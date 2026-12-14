@@ -247,7 +247,7 @@ alias http="xh"
 
 if [[ "$TERM_PROGRAM" == "ghostty" ]] && command -v tmux >/dev/null 2>&1; then
   if [[ -z "$TMUX" ]]; then
-    tmux attach -t main || tmux new -s main
+    tmux new-session -A -s main
   fi
 fi
 
@@ -282,20 +282,9 @@ _tmux_session_name_from_pwd() {
     | sed 's|[[:space:]/:]|-|g; s|-\\{2,\\}|-|g; s|^-||; s|-$||'
 }
 
-_wt_tmux_rename() {
-  [[ -z "$TMUX" ]] && return
-
-  local cmd
-  cmd="$(tmux display-message -p '#{pane_current_command}' 2>/dev/null)"
-
-  if [[ -n "$cmd" ]]; then
-    tmux rename-window "$cmd" 2>/dev/null
-  fi
-}
-
+# Window names come from tmux automatic-rename (see ~/.tmux.conf).
+# A rename-window hook here would disable it, so none is needed.
 autoload -Uz add-zsh-hook
-add-zsh-hook chpwd _wt_tmux_rename
-add-zsh-hook precmd _wt_tmux_rename
 
 # ------------------------------------------------------------
 # Worktree + tmux helper
@@ -359,3 +348,12 @@ alias w="wtm"
 # Added by Antigravity CLI installer
 export PATH="/Users/ranveer.kumar/.local/bin:$PATH"
 export CODE_EDITOR="nvim"
+
+# New worktree -> its own tmux session: Claude left, nvim right. Usage: wtc feat-x
+wtc() {
+  wt switch -c "$@" || return
+  local name=${${PWD:t}//[.:]/_}
+  tmux has-session -t "=$name" 2>/dev/null ||
+    tmux new-session -d -s "$name" -c "$PWD" -n code claude \; split-window -h -l 58% -c "$PWD" nvim
+  if [[ -n $TMUX ]]; then tmux switch-client -t "=$name"; else tmux attach -t "=$name"; fi
+}
